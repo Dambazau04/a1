@@ -1,0 +1,1764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AliSun EduSuite | JAMB CBT & Records</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&family=Great+Vibes&family=Cinzel:wght@400;700&display=swap" rel="stylesheet">
+    
+    <!-- QR Code Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <!-- Tailwind Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Poppins', 'sans-serif'],
+                        signature: ['"Great Vibes"', 'cursive'],
+                        serif: ['"Cinzel"', 'serif'],
+                    },
+                    colors: {
+                        brand: {
+                            blue: '#002147',
+                            darkBlue: '#00152e',
+                            red: '#D32F2F',
+                            gold: '#C5A059',
+                            white: '#ffffff',
+                            light: '#f8fafc'
+                        }
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-out',
+                        'slide-up': 'slideUp 0.6s ease-out',
+                        'bounce-slow': 'bounce 3s infinite',
+                        'pulse-fast': 'pulse 1s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(20px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #002147; border-radius: 3px; }
+        
+        body { background-color: #f0f2f5; overflow-x: hidden; -webkit-tap-highlight-color: transparent; }
+        
+        /* Glassmorphism */
+        .glass {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+        }
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #D32F2F;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        
+        .typing-cursor::after {
+            content: '|';
+            animation: blink 1s step-start infinite;
+            color: #D32F2F;
+        }
+        @keyframes blink { 50% { opacity: 0; } }
+
+        /* CEO STAMP & SIGNATURE */
+        .ceo-stamp {
+            position: relative;
+            width: 130px;
+            height: 130px;
+            border: 3px solid #002147;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #002147;
+            font-weight: 900;
+            text-transform: uppercase;
+            font-size: 10px;
+            transform: rotate(-12deg);
+            background: rgba(255, 255, 255, 0.9);
+            box-shadow: 0 0 0 2px #002147 inset;
+            z-index: 10;
+        }
+        .ceo-stamp::before { 
+            content: ''; position: absolute; inset: 4px; border: 1px dashed #D32F2F; border-radius: 50%; 
+        }
+        .ceo-stamp-inner { text-align: center; z-index: 10; line-height: 1.2; }
+        .grunge-overlay {
+            position: absolute; inset: 0;
+            background-image: radial-gradient(circle, transparent 40%, rgba(255,255,255,0.6) 80%);
+            opacity: 0.7; pointer-events: none; border-radius: 50%;
+        }
+        .signature-text { font-family: 'Great Vibes', cursive; font-size: 1.5rem; color: #002147; transform: rotate(-5deg); }
+
+        /* Modal & Print Control */
+        .modal { background-color: rgba(0,0,0,0.7); backdrop-filter: blur(4px); }
+        .print-container { display: none; }
+        
+        /* EXAM TABS */
+        .subject-tab.active { border-bottom: 3px solid #D32F2F; color: #002147; font-weight: bold; background-color: #ebf8ff; }
+        .subject-tab { opacity: 0.7; }
+        .subject-tab.active { opacity: 1; }
+
+        @media print {
+            body > *:not(.print-container) { display: none !important; }
+            .print-container { display: none !important; }
+            .print-container.active-print { 
+                display: block !important; 
+                position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+                visibility: visible !important; background: white; z-index: 99999;
+                overflow: hidden;
+            }
+            .no-print { display: none !important; }
+            .page-break { page-break-after: always; }
+            
+            /* Ensure background colors print */
+            * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+        }
+
+        /* A4 Layouts */
+        .a4-portrait { 
+            width: 210mm; height: 296mm; padding: 10mm; margin: 0 auto; 
+            background: white; position: relative; overflow: hidden;
+            box-sizing: border-box;
+            display: flex; flex-direction: column;
+        }
+        .a4-landscape { 
+            width: 296mm; height: 209mm; padding: 10mm; margin: 0 auto; 
+            background: white; position: relative; overflow: hidden;
+            box-sizing: border-box;
+            display: flex; flex-direction: column; 
+        }
+        
+        /* Mobile Optimizations */
+        @media (max-width: 768px) {
+            .a4-portrait, .a4-landscape { width: 100%; height: auto; min-height: 100vh; padding: 10px; box-shadow: none; border: none; }
+            #exam-footer { position: fixed; bottom: 0; left: 0; right: 0; background: white; border-top: 1px solid #eee; padding: 10px; z-index: 50; }
+            #exam-body { padding-bottom: 80px; }
+        }
+    </style>
+</head>
+<body class="text-slate-800 font-sans flex flex-col min-h-screen">
+    
+    <!-- GLOBAL LOADER -->
+    <div id="global-loader" class="fixed inset-0 z-[100] bg-white flex flex-col items-center justify-center transition-opacity duration-500">
+        <div class="w-16 h-16 border-4 border-brand-blue border-t-brand-red rounded-full animate-spin mb-4"></div>
+        <h2 class="text-brand-blue font-bold text-xl animate-pulse">AliSun EduSuite</h2>
+        <p class="text-xs text-gray-500 mt-2">Loading Resources...</p>
+    </div>
+
+    <!-- NAVIGATION -->
+    <nav class="bg-brand-blue text-white shadow-xl sticky top-0 z-40">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-3 cursor-pointer" onclick="router('home')">
+                <div class="w-10 h-10 bg-brand-red rounded-full flex items-center justify-center font-bold text-xl border-2 border-white">A</div>
+                <div>
+                    <h1 class="font-bold text-lg leading-tight tracking-wide">AliSun EduSuite</h1>
+                    <p class="text-[10px] text-gray-300 uppercase tracking-widest">Excellence in CBT</p>
+                </div>
+            </div>
+            <div class="hidden md:flex space-x-6 text-sm font-medium">
+                <a onclick="router('home')" class="hover:text-brand-red transition cursor-pointer">Home</a>
+                <a onclick="openHowItWorks()" class="hover:text-brand-gold transition cursor-pointer"><i class="fas fa-info-circle"></i> How it Works</a>
+                <a onclick="router('login')" class="hover:text-brand-red transition cursor-pointer">Login</a>
+                <a onclick="router('register')" class="bg-brand-red px-5 py-2 rounded-full hover:bg-red-700 transition cursor-pointer shadow-lg transform hover:scale-105">Register</a>
+            </div>
+            <button class="md:hidden text-white focus:outline-none" onclick="document.getElementById('mobile-menu').classList.toggle('hidden')">
+                <i class="fas fa-bars text-2xl"></i>
+            </button>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-brand-darkBlue border-t border-gray-700 p-4 space-y-4 animate-slide-up">
+            <a onclick="router('home')" class="block hover:text-brand-red"><i class="fas fa-home w-6"></i> Home</a>
+            <a onclick="openHowItWorks()" class="block hover:text-brand-gold"><i class="fas fa-info-circle w-6"></i> How it Works</a>
+            <a onclick="router('login')" class="block hover:text-brand-red"><i class="fas fa-sign-in-alt w-6"></i> Login</a>
+            <a onclick="router('register')" class="block text-brand-red font-bold"><i class="fas fa-user-plus w-6"></i> Register Now</a>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTAINER -->
+    <main id="app-container" class="flex-grow pb-10">
+        
+        <!-- 1. HOME SCREEN -->
+        <section id="screen-home" class="screen block">
+            <div class="relative bg-gradient-to-br from-brand-blue via-[#00152e] to-gray-900 text-white py-20 px-4 overflow-hidden min-h-[65vh] flex items-center">
+                <!-- Background Decoration -->
+                <div class="absolute top-0 right-0 w-80 h-80 bg-brand-red rounded-full mix-blend-multiply filter blur-[100px] opacity-20 animate-pulse"></div>
+                <div class="absolute bottom-0 left-0 w-80 h-80 bg-blue-500 rounded-full mix-blend-multiply filter blur-[100px] opacity-20"></div>
+                
+                <div class="container mx-auto text-center relative z-10 animate-slide-up">
+                    <span class="inline-block py-1 px-3 rounded-full bg-white/10 border border-white/20 text-brand-gold text-xs font-bold mb-4">OFFICIAL JAMB CBT PRACTICE</span>
+                    <h2 class="text-4xl md:text-7xl font-extrabold mb-6 leading-tight">Master Your <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-red to-brand-gold">Exams</span></h2>
+                    
+                    <div class="h-20 md:h-16 mb-8 flex justify-center items-center">
+                        <p id="typewriter-text" class="text-lg md:text-xl text-gray-300 max-w-2xl mx-auto typing-cursor font-light"></p>
+                    </div>
+
+                    <div class="flex flex-col md:flex-row justify-center gap-4 mt-6">
+                        <button onclick="router('register')" class="bg-brand-red text-white px-8 py-4 rounded-full font-bold text-lg hover:bg-red-700 transition shadow-lg hover:shadow-red-500/50 transform active:scale-95 flex items-center justify-center gap-2">
+                            <span>Get Started</span> <i class="fas fa-arrow-right"></i>
+                        </button>
+                        <button onclick="router('login')" class="bg-white/10 backdrop-blur-md border border-white/30 text-white px-8 py-4 rounded-full font-bold text-lg hover:bg-white hover:text-brand-blue transition transform active:scale-95">
+                            Student Portal
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Stats -->
+            <div class="bg-white border-b">
+                <div class="container mx-auto px-4 py-8 grid grid-cols-2 md:grid-cols-4 gap-4 text-center divide-x">
+                    <div>
+                        <div class="text-3xl font-bold text-brand-blue">100%</div>
+                        <div class="text-xs text-gray-500 uppercase">Secure</div>
+                    </div>
+                    <div>
+                        <div class="text-3xl font-bold text-brand-blue">24/7</div>
+                        <div class="text-xs text-gray-500 uppercase">Access</div>
+                    </div>
+                    <div>
+                        <div class="text-3xl font-bold text-brand-blue">Real</div>
+                        <div class="text-xs text-gray-500 uppercase">Simulation</div>
+                    </div>
+                    <div>
+                        <div class="text-3xl font-bold text-brand-blue">A+</div>
+                        <div class="text-xs text-gray-500 uppercase">Results</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer for Home Page -->
+            <footer class="bg-brand-blue text-white py-12 border-t border-blue-900 mt-auto">
+                <div class="container mx-auto px-4 text-center">
+                    <div class="flex flex-col items-center justify-center mb-6">
+                         <div class="w-16 h-16 bg-brand-red rounded-full flex items-center justify-center font-bold text-2xl border-4 border-white mb-4">A</div>
+                         <h3 class="font-bold text-2xl font-serif tracking-wide">AliSun EduSuite</h3>
+                    </div>
+                    <div class="flex flex-col md:flex-row justify-center gap-6 text-sm text-blue-200 mb-8">
+                        <span class="flex items-center gap-2"><i class="fas fa-phone-alt"></i> +234 810 790 7647</span>
+                        <span class="hidden md:block">|</span>
+                        <span class="flex items-center gap-2"><i class="fas fa-envelope"></i> dambazaualiyu@gmail.com</span>
+                    </div>
+                    <div class="border-t border-blue-800 pt-6 text-xs text-gray-400">
+                        <p class="mb-2">&copy; 2026 AliSun EduSuite. All Rights Reserved.</p>
+                        <p>Developed by <span class="text-brand-gold font-bold">Abu-Abdurrahman CodeVerge Technology</span></p>
+                    </div>
+                </div>
+            </footer>
+        </section>
+
+        <!-- 2. REGISTER SCREEN -->
+        <section id="screen-register" class="screen hidden container mx-auto px-4 py-10">
+            <div class="max-w-2xl mx-auto glass rounded-2xl p-8 animate-slide-up relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-brand-blue via-brand-red to-brand-gold"></div>
+                <h2 class="text-3xl font-bold text-brand-blue mb-2 text-center">Create Student Account</h2>
+                <p class="text-center text-gray-500 mb-8">Join the elite students of AliSun EduSuite</p>
+                
+                <div id="reg-status-msg" class="hidden mb-4 p-4 rounded bg-red-100 text-red-700 text-center border border-red-200"></div>
+                
+                <form id="reg-form" onsubmit="handleRegistration(event)">
+                    <div class="flex justify-center mb-6">
+                         <div class="relative group cursor-pointer">
+                            <div class="w-28 h-28 rounded-full bg-gray-100 overflow-hidden border-4 border-white shadow-lg flex items-center justify-center">
+                                <img id="reg-preview" src="" alt="" class="w-full h-full object-cover hidden">
+                                <i id="reg-icon" class="fas fa-camera text-3xl text-gray-400"></i>
+                            </div>
+                            <div class="absolute bottom-0 right-0 bg-brand-blue text-white rounded-full p-2 shadow-md">
+                                <i class="fas fa-upload text-sm"></i>
+                            </div>
+                            <input type="file" id="reg-photo" accept="image/*" required onchange="previewImage(this)" class="absolute inset-0 opacity-0 cursor-pointer">
+                        </div>
+                        <p class="text-xs text-center text-gray-400 mt-2 absolute pt-32">Upload Passport</p>
+                    </div>
+
+                    <div class="grid md:grid-cols-2 gap-6 mb-4">
+                        <div>
+                            <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Full Name</label>
+                            <input type="text" id="reg-name" required class="w-full px-4 py-3 rounded-lg bg-gray-50 border border-gray-200 focus:border-brand-blue focus:ring-1 focus:ring-brand-blue transition outline-none" placeholder="Surname Firstname">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Date of Birth</label>
+                            <input type="date" id="reg-dob" required class="w-full px-4 py-3 rounded-lg bg-gray-50 border border-gray-200 focus:border-brand-blue outline-none">
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Gmail Address</label>
+                        <input type="email" id="reg-email" required class="w-full px-4 py-3 rounded-lg bg-gray-50 border border-gray-200 focus:border-brand-blue outline-none" placeholder="student@gmail.com">
+                    </div>
+                    
+                    <div class="mb-8">
+                        <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Password</label>
+                        <input type="password" id="reg-pass" required class="w-full px-4 py-3 rounded-lg bg-gray-50 border border-gray-200 focus:border-brand-blue outline-none" placeholder="••••••••">
+                    </div>
+                    
+                    <button type="submit" id="reg-btn" class="w-full bg-brand-blue text-white py-4 rounded-xl font-bold hover:bg-blue-900 transition flex justify-center items-center shadow-lg">Submit Registration</button>
+                    
+                    <p class="text-center mt-4 text-sm text-gray-600">Already registered? <a onclick="router('login')" class="text-brand-red font-bold cursor-pointer hover:underline">Login here</a></p>
+                </form>
+            </div>
+        </section>
+
+        <!-- 3. LOGIN SCREEN -->
+        <section id="screen-login" class="screen hidden container mx-auto px-4 py-10 flex items-center justify-center min-h-[70vh]">
+            <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden animate-slide-up border border-gray-100">
+                <div class="bg-brand-blue p-8 text-center relative overflow-hidden">
+                    <div class="absolute inset-0 bg-brand-red opacity-10 transform rotate-12 scale-150"></div>
+                    <h2 class="text-3xl font-bold text-white relative z-10">Welcome Back</h2>
+                    <p class="text-blue-200 text-sm relative z-10">Sign in to AliSun EduSuite</p>
+                </div>
+                <div class="p-8">
+                    <form onsubmit="handleLogin(event)">
+                        <div class="mb-5">
+                            <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Email</label>
+                            <div class="relative">
+                                <i class="fas fa-envelope absolute left-4 top-4 text-gray-400"></i>
+                                <input type="email" id="login-email" required class="w-full pl-10 pr-4 py-3 rounded-lg border border-gray-300 focus:border-brand-blue focus:ring-1 focus:ring-brand-blue outline-none bg-gray-50" placeholder="Enter your email">
+                            </div>
+                        </div>
+                        <div class="mb-8">
+                            <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Password</label>
+                            <div class="relative">
+                                <i class="fas fa-lock absolute left-4 top-4 text-gray-400"></i>
+                                <input type="password" id="login-pass" required class="w-full pl-10 pr-4 py-3 rounded-lg border border-gray-300 focus:border-brand-blue focus:ring-1 focus:ring-brand-blue outline-none bg-gray-50" placeholder="••••••••">
+                            </div>
+                        </div>
+                        <button type="submit" id="login-btn" class="w-full bg-brand-red text-white py-3.5 rounded-xl font-bold hover:bg-red-700 transition flex justify-center items-center shadow-md">Login to Dashboard</button>
+                    </form>
+                    <div class="mt-6 text-center pt-4 border-t">
+                        <p class="text-sm text-gray-600">Don't have an account? <a onclick="router('register')" class="text-brand-blue font-bold cursor-pointer hover:underline">Register</a></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. STUDENT DASHBOARD -->
+        <section id="screen-student-dash" class="screen hidden bg-slate-50">
+            <div class="flex flex-col md:flex-row min-h-screen">
+                <!-- Sidebar -->
+                <aside class="w-full md:w-72 bg-brand-blue text-white flex-shrink-0 flex flex-col">
+                    <div class="p-8 text-center border-b border-blue-900 bg-brand-darkBlue">
+                        <div class="w-24 h-24 mx-auto rounded-full p-1 mb-4 border-2 border-brand-gold shadow-lg relative">
+                            <img id="dash-photo" src="" class="w-full h-full rounded-full object-cover bg-white">
+                            <div class="absolute bottom-0 right-0 bg-brand-gold text-brand-blue w-6 h-6 rounded-full flex items-center justify-center text-xs border border-white"><i class="fas fa-check"></i></div>
+                        </div>
+                        <h3 id="dash-name" class="font-bold text-lg leading-tight">Student Name</h3>
+                        <p id="dash-id" class="text-xs text-blue-300 font-mono mt-1">ID: PENDING</p>
+                    </div>
+                    <nav class="p-4 space-y-2 flex-1 overflow-y-auto">
+                        <button onclick="studentNav('overview')" class="nav-btn w-full text-left py-3 px-4 rounded-lg hover:bg-white/10 flex items-center transition group bg-white/5 border border-white/5">
+                            <i class="fas fa-th-large w-8 text-blue-300 group-hover:text-white"></i> Dashboard
+                        </button>
+                        <button onclick="studentNav('inbox')" class="nav-btn w-full text-left py-3 px-4 rounded-lg hover:bg-white/10 flex items-center transition group relative">
+                            <i class="fas fa-envelope w-8 text-blue-300 group-hover:text-white"></i> Inbox
+                            <span id="nav-badge-msg" class="hidden absolute right-3 top-3 bg-red-500 text-white text-[10px] px-1.5 rounded-full">New</span>
+                        </button>
+                        <button onclick="studentNav('exam')" class="nav-btn w-full text-left py-3 px-4 rounded-lg hover:bg-white/10 flex items-center transition group">
+                            <i class="fas fa-laptop-code w-8 text-blue-300 group-hover:text-white"></i> Take Exam
+                        </button>
+                        <button onclick="studentNav('docs')" class="nav-btn w-full text-left py-3 px-4 rounded-lg hover:bg-white/10 flex items-center transition group">
+                            <i class="fas fa-folder-open w-8 text-blue-300 group-hover:text-white"></i> Documents
+                        </button>
+                        <button onclick="logout()" class="w-full text-left py-3 px-4 rounded-lg hover:bg-red-600 mt-8 flex items-center transition text-red-200 hover:text-white">
+                            <i class="fas fa-sign-out-alt w-8"></i> Logout
+                        </button>
+                    </nav>
+                </aside>
+
+                <!-- Content Area -->
+                <div class="flex-1 p-4 md:p-8 overflow-y-auto h-screen">
+                    <!-- Top Bar -->
+                    <div class="bg-white p-4 rounded-2xl shadow-sm mb-6 flex justify-between items-center sticky top-0 z-20">
+                        <h2 class="font-bold text-xl text-brand-blue flex items-center gap-2"><i class="fas fa-graduation-cap"></i> Student Portal</h2>
+                        <div class="flex items-center gap-4">
+                            <div class="hidden md:block text-right">
+                                <p class="text-xs text-gray-500">Current Session</p>
+                                <p class="font-bold text-brand-blue text-sm">2026/2027</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PANELS -->
+                    
+                    <!-- 1. OVERVIEW -->
+                    <div id="panel-overview" class="dash-panel animate-fade-in">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                            <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-4">
+                                <div class="w-12 h-12 rounded-full bg-green-100 text-green-600 flex items-center justify-center text-xl"><i class="fas fa-check-circle"></i></div>
+                                <div>
+                                    <p class="text-gray-500 text-xs uppercase font-bold">Status</p>
+                                    <p class="font-bold text-gray-800">Active Student</p>
+                                </div>
+                            </div>
+                            <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-4">
+                                <div class="w-12 h-12 rounded-full bg-blue-100 text-brand-blue flex items-center justify-center text-xl"><i class="fas fa-chart-line"></i></div>
+                                <div>
+                                    <p class="text-gray-500 text-xs uppercase font-bold">Last Score</p>
+                                    <p id="dash-score" class="font-bold text-2xl text-brand-blue">--</p>
+                                </div>
+                            </div>
+                            <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-4">
+                                <div class="w-12 h-12 rounded-full bg-yellow-100 text-yellow-600 flex items-center justify-center text-xl"><i class="fas fa-award"></i></div>
+                                <div>
+                                    <p class="text-gray-500 text-xs uppercase font-bold">Certificate</p>
+                                    <p id="dash-cert-status" class="font-bold text-gray-800">Pending</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Exam History Table -->
+                        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                            <div class="p-6 border-b border-gray-100 flex justify-between items-center">
+                                <h3 class="font-bold text-brand-blue">Recent Performance</h3>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-sm text-left">
+                                    <thead class="bg-gray-50 text-gray-500 font-bold uppercase text-xs">
+                                        <tr>
+                                            <th class="p-4">Date</th>
+                                            <th class="p-4">Score</th>
+                                            <th class="p-4">Verdict</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="exam-history-list" class="divide-y divide-gray-100">
+                                        <tr><td colspan="3" class="p-4 text-center text-gray-500">No exams taken yet.</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. INBOX (MESSAGING) -->
+                    <div id="panel-inbox" class="dash-panel hidden animate-fade-in">
+                        <div class="bg-white rounded-2xl shadow-lg border border-gray-100 min-h-[60vh] flex flex-col">
+                            <div class="p-6 border-b border-gray-100 bg-brand-light rounded-t-2xl">
+                                <h3 class="font-bold text-brand-blue text-lg"><i class="fas fa-inbox mr-2"></i> Official Messages</h3>
+                                <p class="text-xs text-gray-500">Updates from Admin & System</p>
+                            </div>
+                            <div id="inbox-container" class="flex-1 p-4 space-y-4 bg-slate-50 overflow-y-auto">
+                                <!-- Messages injected here -->
+                                <div class="text-center text-gray-400 mt-10"><i class="fas fa-envelope-open text-4xl mb-2"></i><br>No messages.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3. DOCUMENTS -->
+                    <div id="panel-docs" class="dash-panel hidden animate-fade-in">
+                        <h3 class="font-bold text-brand-blue mb-4 text-xl">Official Documents</h3>
+                        <p class="text-sm text-gray-500 mb-6">Download and print your verified documents.</p>
+                        
+                        <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
+                            <!-- Application Form -->
+                            <div class="bg-white p-4 rounded-xl shadow border-t-4 border-gray-600 hover:shadow-lg transition">
+                                <div class="text-3xl text-gray-400 mb-2"><i class="fas fa-file-alt"></i></div>
+                                <h4 class="font-bold text-sm mb-1">Application Form</h4>
+                                <p class="text-[10px] text-gray-500 mb-3">Bio-data & Exam details.</p>
+                                <button onclick="printDoc('appform')" class="w-full bg-gray-700 text-white py-2 rounded text-xs font-bold hover:bg-gray-900">Download</button>
+                            </div>
+
+                            <!-- Admission Letter -->
+                            <div class="bg-white p-4 rounded-xl shadow border-t-4 border-brand-blue hover:shadow-lg transition">
+                                <div class="text-3xl text-brand-blue mb-2"><i class="fas fa-file-contract"></i></div>
+                                <h4 class="font-bold text-sm mb-1">Admission Letter</h4>
+                                <p class="text-[10px] text-gray-500 mb-3">Official admission offer.</p>
+                                <button onclick="printDoc('admission')" class="w-full bg-brand-blue text-white py-2 rounded text-xs font-bold hover:bg-blue-900">Download</button>
+                            </div>
+
+                            <!-- Transcript -->
+                            <div class="bg-white p-4 rounded-xl shadow border-t-4 border-purple-600 hover:shadow-lg transition">
+                                <div class="text-3xl text-purple-600 mb-2"><i class="fas fa-file-invoice"></i></div>
+                                <h4 class="font-bold text-sm mb-1">Transcript</h4>
+                                <p class="text-[10px] text-gray-500 mb-3">Academic records.</p>
+                                <button onclick="printDoc('transcript')" class="w-full bg-purple-600 text-white py-2 rounded text-xs font-bold hover:bg-purple-800">Download</button>
+                            </div>
+
+                            <!-- Certificate -->
+                            <div class="bg-white p-4 rounded-xl shadow border-t-4 border-brand-gold hover:shadow-lg transition relative">
+                                <div id="cert-lock" class="absolute inset-0 bg-white/90 backdrop-blur-sm z-10 flex flex-col items-center justify-center text-center p-2 rounded-xl">
+                                    <i class="fas fa-lock text-xl text-gray-400 mb-1"></i>
+                                    <span class="text-[10px] font-bold text-gray-500">Pending Approval</span>
+                                </div>
+                                <div class="text-3xl text-brand-gold mb-2"><i class="fas fa-certificate"></i></div>
+                                <h4 class="font-bold text-sm mb-1">Certificate</h4>
+                                <p class="text-[10px] text-gray-500 mb-3">Certificate of Excellence.</p>
+                                <button onclick="printDoc('certificate')" class="w-full bg-brand-gold text-white py-2 rounded text-xs font-bold hover:bg-yellow-600">Download</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4. EXAM SETUP -->
+                    <div id="panel-exam" class="dash-panel hidden animate-fade-in">
+                        <div class="bg-white p-8 rounded-2xl shadow-lg text-center max-w-2xl mx-auto border border-gray-100">
+                            <div class="w-20 h-20 bg-blue-50 rounded-full flex items-center justify-center mx-auto mb-6">
+                                <img src="https://img.icons8.com/color/96/exam.png" class="w-12 h-12">
+                            </div>
+                            <h2 class="text-2xl font-bold text-brand-blue mb-2">JAMB CBT Simulation</h2>
+                            <p class="text-gray-600 mb-6 text-sm">You are about to start a monitored examination session. Please ensure you have a stable internet connection and no distractions.</p>
+                            
+                            <div id="active-subjects-list" class="mb-6 text-left bg-gray-50 p-4 rounded-xl border border-gray-200">
+                                <p class="text-xs font-bold text-gray-400 uppercase mb-2">Active Subjects</p>
+                                <div class="flex flex-wrap gap-2" id="exam-subs-badges">
+                                    <span class="text-gray-500 text-sm">Loading...</span>
+                                </div>
+                            </div>
+                            
+                            <button onclick="startExam()" id="btn-start-exam" class="w-full bg-brand-red text-white py-4 rounded-xl font-bold text-lg hover:bg-red-700 shadow-lg shadow-red-200 transition active:scale-95 flex justify-center items-center gap-2">
+                                <i class="fas fa-play"></i> Start Examination
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. ADMIN DASHBOARD -->
+        <section id="screen-admin" class="screen hidden">
+             <div class="bg-gray-900 min-h-screen text-gray-100 pb-10">
+                 <nav class="bg-gray-800 p-4 border-b border-gray-700 flex justify-between items-center sticky top-0 z-50 shadow-lg">
+                     <div class="font-bold text-xl text-brand-red flex items-center gap-2">
+                         <i class="fas fa-user-shield"></i> Admin<span class="text-white">Panel</span>
+                     </div>
+                     <button onclick="logout()" class="text-xs bg-red-900/50 hover:bg-red-900 px-3 py-1 rounded text-red-200 border border-red-800">Logout</button>
+                 </nav>
+                 
+                 <div class="container mx-auto p-4 md:p-6 space-y-6">
+                     <!-- Stats -->
+                     <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                         <div class="bg-gray-800 p-4 rounded-xl border-t-2 border-brand-red">
+                             <div class="text-3xl font-bold" id="admin-total-students">0</div>
+                             <div class="text-xs text-gray-400 uppercase">Total Students</div>
+                         </div>
+                         <div class="bg-gray-800 p-4 rounded-xl border-t-2 border-blue-500">
+                             <div class="text-3xl font-bold" id="admin-exams-count">0</div>
+                             <div class="text-xs text-gray-400 uppercase">Questions Bank</div>
+                         </div>
+                         <div class="bg-gray-800 p-4 rounded-xl border-t-2 border-green-500">
+                             <div class="text-3xl font-bold" id="admin-active-subs">0</div>
+                             <div class="text-xs text-gray-400 uppercase">Active Subjects</div>
+                         </div>
+                     </div>
+
+                     <div class="grid md:grid-cols-2 gap-6">
+                        <!-- Broadcast System (Email) -->
+                        <div class="bg-gray-800 p-6 rounded-xl border border-gray-700">
+                            <h3 class="font-bold text-lg mb-4 text-white flex items-center gap-2 border-b border-gray-700 pb-2">
+                                <i class="fas fa-paper-plane text-brand-gold"></i> Broadcast Message
+                            </h3>
+                            <p class="text-xs text-gray-400 mb-3">Sends a designed message to all student dashboards (Inbox).</p>
+                            <form onsubmit="adminSendBroadcast(event)" class="space-y-3">
+                                <input id="msg-subject" class="w-full bg-gray-700 rounded p-3 text-sm text-white focus:outline-none focus:ring-1 focus:ring-brand-gold" placeholder="Subject (e.g. Exam Update)" required>
+                                <textarea id="msg-body" class="w-full bg-gray-700 rounded p-3 text-sm text-white h-24 focus:outline-none focus:ring-1 focus:ring-brand-gold" placeholder="Message Body..." required></textarea>
+                                <div class="flex gap-2">
+                                    <button type="submit" class="bg-brand-gold text-brand-blue font-bold px-4 py-2 rounded text-sm hover:bg-yellow-500 flex-1">Send Internal Message</button>
+                                    <a id="mailto-btn" href="#" class="bg-gray-700 text-gray-300 px-4 py-2 rounded text-sm hover:bg-gray-600" title="Open Gmail App"><i class="fas fa-external-link-alt"></i></a>
+                                </div>
+                            </form>
+                        </div>
+
+                         <!-- Subject Management -->
+                         <div class="bg-gray-800 p-6 rounded-xl border border-gray-700">
+                             <h3 class="font-bold text-lg mb-4 text-blue-400 border-b border-gray-700 pb-2">Subject Management</h3>
+                             <form onsubmit="adminCreateSubject(event)" class="flex gap-2 mb-4">
+                                 <input id="sub-name" placeholder="Subject Name" class="w-full bg-gray-700 rounded p-2 text-sm text-white" required>
+                                 <input id="sub-time" type="number" placeholder="Min" class="w-20 bg-gray-700 rounded p-2 text-sm text-white" required>
+                                 <button type="submit" class="bg-blue-600 px-3 rounded text-sm hover:bg-blue-500"><i class="fas fa-plus"></i></button>
+                             </form>
+                             <div id="subject-list" class="bg-gray-900 rounded p-2 h-40 overflow-y-auto space-y-2"></div>
+                         </div>
+                     </div>
+
+                     <!-- Question Bank -->
+                     <div class="bg-gray-800 p-6 rounded-xl border border-gray-700">
+                         <h3 class="font-bold text-lg mb-4 text-green-400 border-b border-gray-700 pb-2">Question Bank</h3>
+                         <form onsubmit="adminAddQuestion(event)" class="space-y-3 mb-6 bg-gray-900 p-4 rounded border border-gray-700">
+                             <div class="flex gap-2">
+                                <select id="q-subject-select" class="w-1/3 bg-gray-700 rounded p-2 text-sm text-white" required>
+                                    <option value="">Subject</option>
+                                </select>
+                                <select id="q-correct" class="w-1/3 bg-gray-700 rounded p-2 text-sm text-white">
+                                    <option value="A">Ans: A</option>
+                                    <option value="B">Ans: B</option>
+                                    <option value="C">Ans: C</option>
+                                    <option value="D">Ans: D</option>
+                                </select>
+                             </div>
+                             <textarea id="q-text" class="w-full bg-gray-700 rounded p-2 text-sm text-white" placeholder="Question Text" required></textarea>
+                             <div class="grid grid-cols-2 gap-2">
+                                 <input id="q-opt-a" placeholder="Option A" class="bg-gray-700 rounded p-2 text-sm text-white" required>
+                                 <input id="q-opt-b" placeholder="Option B" class="bg-gray-700 rounded p-2 text-sm text-white" required>
+                                 <input id="q-opt-c" placeholder="Option C" class="bg-gray-700 rounded p-2 text-sm text-white" required>
+                                 <input id="q-opt-d" placeholder="Option D" class="bg-gray-700 rounded p-2 text-sm text-white" required>
+                             </div>
+                             <button class="w-full bg-green-600 hover:bg-green-500 py-2 rounded font-bold text-sm">Add Question (Notify Students)</button>
+                         </form>
+                         <h4 class="text-xs font-bold text-gray-500 uppercase mb-2">Recent Questions</h4>
+                         <div id="questions-history" class="h-48 overflow-y-auto space-y-2"></div>
+                     </div>
+
+                     <!-- Student Management -->
+                     <div class="bg-gray-800 p-6 rounded-xl border border-gray-700">
+                        <h3 class="font-bold text-lg mb-4 text-white border-b border-gray-700 pb-2">Student Database</h3>
+                        <input type="text" id="admin-search" placeholder="Search by name or email..." class="bg-gray-700 w-full p-2 rounded text-sm mb-4 text-white">
+                        <div class="overflow-y-auto max-h-96" id="admin-student-list">
+                            <!-- List -->
+                        </div>
+                     </div>
+                 </div>
+             </div>
+        </section>
+
+        <!-- ADMIN MODAL: STUDENT DETAILS -->
+        <div id="modal-student" class="modal fixed inset-0 z-[60] hidden flex items-center justify-center p-4">
+            <div class="bg-white rounded-xl shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto animate-slide-up flex flex-col">
+                <div class="bg-brand-blue text-white p-4 flex justify-between items-center sticky top-0 z-10">
+                    <h3 class="font-bold"><i class="fas fa-user-graduate"></i> Student Profile</h3>
+                    <button onclick="document.getElementById('modal-student').classList.add('hidden')" class="w-8 h-8 flex items-center justify-center hover:bg-blue-800 rounded-full">&times;</button>
+                </div>
+                <div class="p-6 overflow-y-auto">
+                    <div class="flex flex-col md:flex-row gap-6 mb-8 border-b pb-6">
+                        <img id="modal-photo" src="" class="w-32 h-32 rounded-lg object-cover border-4 border-gray-100 shadow-md">
+                        <div class="flex-1 space-y-2">
+                            <h2 id="modal-name" class="text-2xl font-bold text-brand-blue"></h2>
+                            <p id="modal-email" class="text-gray-500"><i class="fas fa-envelope mr-2"></i> <span></span></p>
+                            <p id="modal-id" class="text-brand-red font-mono font-bold bg-red-50 inline-block px-2 py-1 rounded text-sm"></p>
+                            <div class="flex gap-2 mt-4">
+                                <button onclick="enableEditStudent()" class="bg-gray-100 text-gray-700 px-3 py-1 rounded text-xs hover:bg-gray-200 border">Edit Info</button>
+                                <button onclick="adminPrintDoc('admission')" class="bg-blue-100 text-brand-blue px-3 py-1 rounded text-xs hover:bg-blue-200 border border-blue-200">View Admission</button>
+                                <button onclick="adminPrintDoc('transcript')" class="bg-purple-100 text-purple-700 px-3 py-1 rounded text-xs hover:bg-purple-200 border border-purple-200">View Transcript</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Edit Form -->
+                    <div id="edit-student-form" class="hidden bg-yellow-50 p-4 rounded-lg mb-6 border border-yellow-200">
+                        <h4 class="font-bold text-sm mb-3 text-yellow-800">Edit Student Information</h4>
+                        <div class="grid grid-cols-2 gap-3 mb-3">
+                            <input id="edit-name" class="border p-2 rounded text-sm bg-white" placeholder="Name">
+                            <input id="edit-dob" type="date" class="border p-2 rounded text-sm bg-white">
+                        </div>
+                        <button onclick="saveStudentEdit()" class="bg-brand-gold text-white px-4 py-2 rounded text-sm font-bold shadow-sm">Save Changes</button>
+                    </div>
+
+                    <h4 class="font-bold text-brand-blue mb-3 flex items-center gap-2"><i class="fas fa-history"></i> Performance History</h4>
+                    <div id="modal-performance-content" class="space-y-4"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- HOW IT WORKS MODAL -->
+        <div id="modal-how" class="modal fixed inset-0 z-[60] hidden flex items-center justify-center p-4">
+            <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[85vh] overflow-y-auto animate-slide-up">
+                <div class="p-8 text-center">
+                    <div class="w-16 h-16 bg-blue-100 text-brand-blue rounded-full flex items-center justify-center mx-auto mb-4 text-2xl"><i class="fas fa-info"></i></div>
+                    <h2 class="text-2xl font-bold text-brand-blue mb-2">How AliSun EduSuite Works</h2>
+                    <p class="text-gray-500 text-sm mb-8">Follow these simple steps to success</p>
+                    
+                    <div class="space-y-6 text-left">
+                        <div class="flex gap-4">
+                            <div class="w-8 h-8 rounded-full bg-brand-red text-white flex-shrink-0 flex items-center justify-center font-bold">1</div>
+                            <div>
+                                <h4 class="font-bold text-gray-800">Register Account</h4>
+                                <p class="text-sm text-gray-500">Create a student account with your photo and details.</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-4">
+                            <div class="w-8 h-8 rounded-full bg-brand-red text-white flex-shrink-0 flex items-center justify-center font-bold">2</div>
+                            <div>
+                                <h4 class="font-bold text-gray-800">Login & Dashboard</h4>
+                                <p class="text-sm text-gray-500">Access your personalized dashboard to see exams and inbox.</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-4">
+                            <div class="w-8 h-8 rounded-full bg-brand-red text-white flex-shrink-0 flex items-center justify-center font-bold">3</div>
+                            <div>
+                                <h4 class="font-bold text-gray-800">Take CBT Exam</h4>
+                                <p class="text-sm text-gray-500">Participate in timed exams across multiple subjects (Use of English, etc.).</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-4">
+                            <div class="w-8 h-8 rounded-full bg-brand-red text-white flex-shrink-0 flex items-center justify-center font-bold">4</div>
+                            <div>
+                                <h4 class="font-bold text-gray-800">Get Certified</h4>
+                                <p class="text-sm text-gray-500">Pass the exams and download your Transcript and Certificate signed by the CEO.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <button onclick="document.getElementById('modal-how').classList.add('hidden')" class="mt-8 bg-gray-200 text-gray-700 px-8 py-3 rounded-full font-bold hover:bg-gray-300">Close</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 6. ACTIVE EXAM INTERFACE -->
+        <section id="screen-exam-active" class="screen hidden fixed inset-0 z-50 bg-slate-100 flex flex-col">
+            <!-- Header -->
+            <div class="bg-brand-blue text-white shadow-md flex-shrink-0">
+                <div class="p-3 md:p-4 flex justify-between items-center container mx-auto">
+                    <div class="flex items-center gap-3">
+                        <img id="exam-photo-sm" src="" class="w-10 h-10 rounded-full border border-white">
+                        <div class="hidden md:block">
+                            <h1 class="font-bold text-lg">JAMB Simulation</h1>
+                            <p class="text-xs text-blue-200" id="exam-candidate-name"></p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <div class="text-center">
+                            <div class="text-[10px] uppercase text-blue-300">Time Left</div>
+                            <div class="bg-black/30 px-3 py-1 rounded font-mono font-bold text-xl text-brand-red" id="exam-timer">00:00</div>
+                        </div>
+                        <button onclick="submitExam()" class="bg-red-600 hover:bg-red-700 px-4 py-2 rounded text-sm font-bold shadow-md">Submit</button>
+                    </div>
+                </div>
+                <!-- Subject Tabs -->
+                <div class="flex overflow-x-auto bg-brand-darkBlue px-4" id="exam-subject-tabs">
+                    <!-- Tabs injected JS -->
+                </div>
+            </div>
+
+            <!-- Body -->
+            <div id="exam-body" class="flex-1 overflow-y-auto p-4 md:p-6 pb-24">
+                <div class="max-w-4xl mx-auto bg-white p-6 md:p-8 rounded-xl shadow-lg border border-gray-200 min-h-[50vh]">
+                    <div class="flex justify-between items-start mb-6 border-b pb-4">
+                        <span class="bg-blue-50 text-brand-blue px-3 py-1 rounded-full text-sm font-bold">Question <span id="q-number">1</span></span>
+                    </div>
+                    <p id="question-text" class="text-lg md:text-xl font-medium text-gray-800 mb-8 leading-relaxed font-sans">Loading...</p>
+                    <div class="space-y-3" id="options-container">
+                        <!-- Options injected JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer Navigation -->
+            <div id="exam-footer" class="bg-white border-t p-3 flex-shrink-0 shadow-lg">
+                <div class="container mx-auto flex flex-col md:flex-row gap-4 items-center justify-between">
+                    <div class="flex gap-2 overflow-x-auto w-full md:w-auto pb-2 md:pb-0 hide-scroll" id="pagination-container">
+                        <!-- Numbers -->
+                    </div>
+                    <button onclick="nextQuestion()" class="w-full md:w-auto bg-brand-blue text-white px-8 py-3 rounded-lg font-bold hover:bg-blue-900 flex justify-center items-center gap-2">
+                        Next Question <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- PRINTABLES (HIDDEN EXCEPT WHEN PRINTING) -->
+    
+    <!-- 1. APPLICATION FORM (New) -->
+    <div id="print-appform" class="print-container">
+        <div class="a4-portrait">
+            <!-- Header -->
+            <div class="flex items-center gap-4 border-b-2 border-brand-blue pb-4 mb-6">
+                <div class="w-20 h-20 bg-brand-blue text-white flex items-center justify-center font-bold text-3xl rounded">A</div>
+                <div class="flex-1">
+                    <h1 class="text-2xl font-bold text-brand-blue uppercase font-serif">AliSun EduSuite</h1>
+                    <h2 class="text-lg font-semibold text-gray-600">Candidate Application Form</h2>
+                    <p class="text-xs text-gray-500">Reference: Janbulo Gate 2, Kano</p>
+                </div>
+                <div id="qrcode-appform"></div>
+            </div>
+
+            <div class="flex gap-6 mb-6">
+                <div class="w-40 h-40 border-2 border-gray-300 p-1 bg-white">
+                    <img id="print-app-photo" src="" class="w-full h-full object-cover">
+                </div>
+                <div class="flex-1 space-y-2 text-sm">
+                    <div class="grid grid-cols-3 border-b border-gray-100 py-1">
+                        <span class="font-bold text-gray-500">Full Name:</span>
+                        <span class="col-span-2 font-bold uppercase" id="print-app-name"></span>
+                    </div>
+                    <div class="grid grid-cols-3 border-b border-gray-100 py-1">
+                        <span class="font-bold text-gray-500">Application No:</span>
+                        <span class="col-span-2 font-mono text-brand-red font-bold" id="print-app-id"></span>
+                    </div>
+                    <div class="grid grid-cols-3 border-b border-gray-100 py-1">
+                        <span class="font-bold text-gray-500">Email:</span>
+                        <span class="col-span-2" id="print-app-email"></span>
+                    </div>
+                    <div class="grid grid-cols-3 border-b border-gray-100 py-1">
+                        <span class="font-bold text-gray-500">Date of Birth:</span>
+                        <span class="col-span-2" id="print-app-dob"></span>
+                    </div>
+                    <div class="grid grid-cols-3 border-b border-gray-100 py-1">
+                        <span class="font-bold text-gray-500">Session:</span>
+                        <span class="col-span-2">2026/2027 Academic Session</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-gray-50 p-4 border rounded mb-6">
+                <h3 class="font-bold text-brand-blue border-b border-gray-300 mb-2 uppercase text-xs">Registered Exam Subjects</h3>
+                <ul class="grid grid-cols-2 gap-2 text-sm" id="print-app-subjects">
+                    <!-- Dynamic -->
+                </ul>
+            </div>
+
+            <div class="mb-6">
+                <h3 class="font-bold text-brand-blue border-b border-gray-300 mb-2 uppercase text-xs">Declarations</h3>
+                <p class="text-xs text-justify leading-relaxed text-gray-700">
+                    I hereby certify that the information provided in this application is accurate and complete. I understand that any false statement may result in the cancellation of my admission. I agree to abide by all rules and regulations governing the conduct of the examination.
+                </p>
+            </div>
+
+            <div class="mt-auto pt-8 flex justify-between items-end">
+                <div class="text-center w-40">
+                    <div class="border-t border-black pt-1">
+                        <p class="text-xs font-bold">Candidate's Signature</p>
+                    </div>
+                </div>
+                <div class="text-center w-40">
+                    <div class="border-t border-black pt-1">
+                        <p class="text-xs font-bold">Admin Signature</p>
+                    </div>
+                </div>
+            </div>
+            
+             <div class="text-center mt-4 border-t pt-2">
+                <p class="text-[10px] text-gray-400">Generated: <span id="print-app-date"></span></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. ADMISSION LETTER -->
+    <div id="print-admission" class="print-container">
+        <div class="a4-portrait p-8">
+            <div class="text-center mb-8">
+                 <h1 class="text-3xl font-bold text-brand-blue font-serif">ALISUN EDUSUITE</h1>
+                 <p class="text-sm font-bold tracking-widest uppercase text-brand-gold">Office of the Registrar</p>
+                 <div class="w-full h-1 bg-brand-blue mt-2"></div>
+                 <div class="w-full h-0.5 bg-brand-gold mt-1"></div>
+            </div>
+
+            <div class="flex justify-between items-start mb-6">
+                <div class="text-sm">
+                    <p><strong>Ref:</strong> ALI/ADM/2026/001</p>
+                    <p><strong>Date:</strong> <span id="print-adm-date"></span></p>
+                </div>
+                <img id="print-adm-photo" class="w-24 h-24 border object-cover">
+            </div>
+
+            <div class="mb-6">
+                <p class="font-bold uppercase mb-1">TO: <span id="print-adm-name" class="text-lg"></span></p>
+                <p class="text-sm font-mono text-gray-600">REG NO: <span id="print-adm-id"></span></p>
+            </div>
+
+            <div class="mb-6">
+                <h2 class="font-bold text-lg text-center underline mb-4">PROVISIONAL ADMISSION FOR CBT EXAMINATION</h2>
+                <p class="text-justify text-sm leading-7 mb-4">
+                    Following your successful registration, we are pleased to inform you that you have been offered a provisional seat for the AliSun EduSuite Computer Based Test (CBT) Simulation for the <strong>2026/2027</strong> session.
+                </p>
+                <p class="text-justify text-sm leading-7 mb-4">
+                    This admission is subject to your adherence to the following <strong>Rules and Regulations</strong>:
+                </p>
+                <ol class="list-decimal list-inside text-sm space-y-2 ml-4">
+                    <li>Candidates must be seated 30 minutes before the scheduled time.</li>
+                    <li>Use of mobile phones, smartwatches, or spy glasses is strictly prohibited.</li>
+                    <li>Biometric verification is mandatory for entry.</li>
+                    <li>Any form of examination malpractice will lead to automatic disqualification.</li>
+                </ol>
+            </div>
+
+            <div class="mt-auto relative h-40">
+                <div class="absolute bottom-0 right-10 text-center">
+                     <div class="ceo-stamp absolute -top-24 left-1/2 transform -translate-x-1/2">
+                         <div class="grunge-overlay"></div>
+                         <div class="ceo-stamp-inner">
+                             <span class="block text-[10px] mb-1">OFFICIAL</span>
+                             <span class="block text-lg font-black tracking-tight text-brand-blue">REGISTRAR</span>
+                             <span class="block text-xs font-bold text-brand-red">SIGNED</span>
+                         </div>
+                    </div>
+                    <div class="relative z-20 mt-10">
+                        <div class="signature-text text-xl mb-1">Engr. Aliyu Bashir</div>
+                        <div class="border-t border-brand-blue w-48 pt-1">
+                            <p class="font-bold text-xs uppercase text-brand-blue">Engr. Aliyu Bashir Lawan</p>
+                            <p class="text-[10px] text-gray-500 uppercase">Registrar / CEO</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-center text-[10px] text-gray-400 mt-4 border-t pt-2">
+                Designed & Developed by Abu-Abdurrahman CodeVerge Technology
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. TRANSCRIPT -->
+    <div id="print-transcript" class="print-container">
+        <div class="a4-portrait">
+            <!-- Header -->
+            <div class="flex items-center justify-between border-b-2 border-gray-800 pb-4 mb-8">
+                <div class="w-16 h-16 bg-gray-800 text-white flex items-center justify-center font-bold text-2xl">A</div>
+                <div class="text-center">
+                    <h1 class="text-2xl font-bold uppercase">Official Academic Transcript</h1>
+                    <p class="text-sm font-serif italic">AliSun EduSuite Examinations Board</p>
+                </div>
+                <div id="qrcode-transcript"></div>
+            </div>
+
+            <!-- Student Bio -->
+            <div class="bg-gray-100 p-4 rounded mb-8 text-sm">
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <p><span class="font-bold text-gray-600">Student Name:</span> <span id="print-trans-name" class="uppercase font-bold"></span></p>
+                        <p><span class="font-bold text-gray-600">Matriculation No:</span> <span id="print-trans-id" class="font-mono"></span></p>
+                    </div>
+                    <div>
+                         <p><span class="font-bold text-gray-600">Faculty:</span> Sciences</p>
+                         <p><span class="font-bold text-gray-600">Date Generated:</span> <span id="print-trans-date"></span></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results Table -->
+            <table class="w-full text-sm border-collapse border border-gray-800 mb-8">
+                <thead class="bg-brand-blue text-white">
+                    <tr>
+                        <th class="border border-gray-800 p-2 text-left">Course Code</th>
+                        <th class="border border-gray-800 p-2 text-left">Course Title</th>
+                        <th class="border border-gray-800 p-2 text-center">Score</th>
+                        <th class="border border-gray-800 p-2 text-center">Grade</th>
+                        <th class="border border-gray-800 p-2 text-center">Points</th>
+                    </tr>
+                </thead>
+                <tbody id="print-trans-body">
+                    <!-- Dynamic -->
+                </tbody>
+            </table>
+
+            <!-- Summary -->
+            <div class="flex justify-end mb-8">
+                <div class="w-1/2 bg-gray-50 border border-gray-300 p-4 rounded">
+                    <div class="flex justify-between border-b border-gray-200 pb-2 mb-2">
+                        <span class="font-bold">Cummulative Grade Point Average (CGPA):</span>
+                        <span class="font-bold text-xl text-brand-blue" id="print-trans-gpa">0.00</span>
+                    </div>
+                    <p class="text-xs text-gray-500 italic">Grading System: A=5, B=4, C=3, D=2, E=1, F=0</p>
+                </div>
+            </div>
+
+            <!-- Signature -->
+            <div class="mt-auto flex justify-between items-end">
+                <div class="w-1/2 text-xs text-gray-500">
+                    <p>This transcript is valid only if it bears the official seal and signature of the Registrar. Any alteration renders it invalid.</p>
+                </div>
+                <div class="text-center relative">
+                    <div class="ceo-stamp mb-4 mx-auto">
+                         <div class="grunge-overlay"></div>
+                         <div class="ceo-stamp-inner">
+                             <span class="block text-[10px] mb-1">VERIFIED</span>
+                             <span class="block text-lg font-black tracking-tight text-brand-blue">ACADEMIC</span>
+                             <span class="block text-xs font-bold text-brand-red">AFFAIRS</span>
+                         </div>
+                    </div>
+                    <div class="signature-text text-lg">Engr. Aliyu</div>
+                    <div class="border-t border-black w-40 pt-1 mx-auto">
+                        <p class="font-bold text-xs">Registrar</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. CERTIFICATE -->
+    <div id="print-certificate" class="print-container">
+        <div class="a4-landscape p-8 bg-white h-full box-border relative">
+            <!-- Ornamental Border -->
+            <div class="absolute inset-4 border-[4px] border-brand-blue"></div>
+            <div class="absolute inset-6 border-[2px] border-brand-gold"></div>
+            
+            <!-- Corner Decorations -->
+            <div class="absolute top-4 left-4 w-16 h-16 border-t-[8px] border-l-[8px] border-brand-blue z-20"></div>
+            <div class="absolute top-4 right-4 w-16 h-16 border-t-[8px] border-r-[8px] border-brand-blue z-20"></div>
+            <div class="absolute bottom-4 left-4 w-16 h-16 border-b-[8px] border-l-[8px] border-brand-blue z-20"></div>
+            <div class="absolute bottom-4 right-4 w-16 h-16 border-b-[8px] border-r-[8px] border-brand-blue z-20"></div>
+
+            <div class="h-full flex flex-col items-center justify-center text-center relative z-30 py-10 px-20">
+                <div class="mb-4">
+                     <i class="fas fa-university text-5xl text-brand-blue mb-2"></i>
+                     <h1 class="text-5xl font-serif font-bold text-brand-blue tracking-widest uppercase">Certificate</h1>
+                     <p class="text-xl font-serif text-brand-gold uppercase tracking-[0.3em] mt-1">Of Excellence</p>
+                </div>
+
+                <p class="text-gray-500 font-serif italic text-lg mb-2">This is to certify that</p>
+                
+                <h2 id="cert-name" class="text-5xl font-signature text-gray-900 border-b border-gray-300 px-10 pb-2 mb-4 min-w-[500px]">Student Name</h2>
+                
+                <p class="text-gray-600 font-serif leading-relaxed max-w-3xl mx-auto mb-8 text-lg">
+                    Has successfully completed the prescribed course of study and passed the 
+                    <strong class="text-brand-blue">AliSun EduSuite Computer Based Test</strong> 
+                    with distinction, demonstrating exceptional academic proficiency.
+                </p>
+
+                <div class="grid grid-cols-3 gap-10 w-full mb-8 items-center border-t border-b border-gray-100 py-4">
+                    <div>
+                        <p class="text-xs uppercase text-gray-400 tracking-wide">Final Score</p>
+                        <p class="text-3xl font-bold text-brand-blue" id="cert-score">00%</p>
+                    </div>
+                     <div>
+                        <p class="text-xs uppercase text-gray-400 tracking-wide">GPA Equivalent</p>
+                        <p class="text-3xl font-bold text-brand-gold" id="cert-gpa">0.0</p>
+                    </div>
+                     <div>
+                        <p class="text-xs uppercase text-gray-400 tracking-wide">Date Issued</p>
+                        <p class="text-xl font-bold text-gray-700" id="cert-date">--</p>
+                    </div>
+                </div>
+
+                <div class="w-full flex justify-between items-end px-10 mt-auto">
+                    <div class="text-center relative">
+                        <div class="signature-text text-2xl mb-1">Abu-Abdurrahman</div>
+                        <div class="border-t border-gray-400 w-56 pt-2">
+                            <p class="font-bold text-sm text-brand-blue uppercase">Abu-Abdurrahman</p>
+                            <p class="text-[10px] text-gray-500 uppercase">Head of Technology</p>
+                        </div>
+                    </div>
+                    
+                    <div class="relative -top-6">
+                        <div class="ceo-stamp scale-110">
+                            <div class="grunge-overlay"></div>
+                             <div class="ceo-stamp-inner">
+                                 <span class="block text-[10px] mb-1">SEAL OF</span>
+                                 <span class="block text-xl font-black tracking-tight text-brand-blue">EXCELLENCE</span>
+                                 <span class="block text-xs font-bold text-brand-red">ALISUN</span>
+                             </div>
+                        </div>
+                    </div>
+
+                    <div class="text-center relative">
+                        <div class="signature-text text-2xl mb-1">Engr. Aliyu Bashir</div>
+                        <div class="border-t border-gray-400 w-56 pt-2">
+                            <p class="font-bold text-sm text-brand-blue uppercase">Engr. Aliyu Bashir Lawan</p>
+                            <p class="text-[10px] text-gray-500 uppercase">Chief Executive Officer</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Watermark -->
+            <div class="absolute inset-0 flex items-center justify-center opacity-[0.03] pointer-events-none z-10">
+                <i class="fas fa-certificate text-[400px]"></i>
+            </div>
+            
+            <!-- QR Verification -->
+            <div id="qrcode-certificate" class="absolute bottom-8 left-8 z-30 opacity-80"></div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, doc, setDoc, getDoc, getDocs, updateDoc, onSnapshot, query, where, deleteDoc, arrayUnion, orderBy } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        // CONFIG
+        const firebaseConfig = {
+            apiKey: "AIzaSyA0UOe1BsUYisRSKzRZgOSulOHQQ_BvkMk",
+            authDomain: "codeverge-academy.firebaseapp.com",
+            projectId: "codeverge-academy",
+            storageBucket: "codeverge-academy.firebasestorage.app",
+            messagingSenderId: "1006598787151",
+            appId: "1:1006598787151:web:acd69f706564548dac1a3a"
+        };
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // STATE
+        let currentUser = null;
+        let isAdmin = false;
+        
+        // Exam State
+        let allQuestions = [];
+        let questionsBySubject = {};
+        let subjectList = [];
+        let currentSubjectIndex = 0;
+        let currentQuestionIndices = {}; 
+        let userAnswers = {};
+        let examTimer = null;
+        let selectedStudentId = null;
+
+        // --- UTILS ---
+        window.router = (screenName) => {
+            document.querySelectorAll('.screen').forEach(el => el.classList.add('hidden'));
+            document.getElementById('mobile-menu').classList.add('hidden');
+            if((screenName === 'student-dash') && !currentUser && !isAdmin) screenName = 'login';
+            if(screenName === 'admin' && !isAdmin) screenName = 'login';
+
+            const activeScreen = document.getElementById(`screen-${screenName}`);
+            if(activeScreen) {
+                activeScreen.classList.remove('hidden');
+                activeScreen.classList.add('animate-fade-in');
+            }
+            window.scrollTo(0,0);
+            if(screenName === 'home') startTypewriter();
+        };
+
+        window.showAlert = (msg, type = 'success') => {
+            const div = document.createElement('div');
+            div.className = `fixed top-24 right-4 p-4 rounded-lg shadow-xl z-[100] text-white animate-slide-up flex items-center gap-2 ${type === 'success' ? 'bg-green-600' : 'bg-red-600'}`;
+            div.innerHTML = `<i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i> <div>${msg}</div>`;
+            document.body.appendChild(div);
+            setTimeout(() => div.remove(), 4000);
+        };
+
+        const textToType = "Experience the most realistic JAMB CBT environment. Secure, Fast, and Reliable.";
+        let typeInterval = null;
+        function startTypewriter() {
+            const el = document.getElementById('typewriter-text');
+            if(!el) return;
+            el.innerText = '';
+            let i = 0;
+            if (typeInterval) clearInterval(typeInterval);
+            typeInterval = setInterval(() => {
+                if (i < textToType.length) { el.innerText += textToType.charAt(i); i++; } 
+                else { clearInterval(typeInterval); }
+            }, 40);
+        }
+        window.addEventListener('load', () => startTypewriter());
+
+        window.openHowItWorks = () => document.getElementById('modal-how').classList.remove('hidden');
+
+        window.previewImage = (input) => {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.src = e.target.result;
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        const ctx = canvas.getContext('2d');
+                        const scale = 300 / img.width;
+                        canvas.width = 300;
+                        canvas.height = img.height * scale;
+                        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                        const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+                        document.getElementById('reg-preview').src = dataUrl;
+                        document.getElementById('reg-preview').classList.remove('hidden');
+                        document.getElementById('reg-icon').classList.add('hidden');
+                    }
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        };
+
+        // --- AUTH ---
+        window.handleRegistration = async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('reg-btn');
+            const originalHTML = btn.innerHTML;
+            btn.innerHTML = '<div class="loader border-white w-6 h-6"></div>'; btn.disabled = true;
+
+            const email = document.getElementById('reg-email').value;
+            const pass = document.getElementById('reg-pass').value;
+            const name = document.getElementById('reg-name').value;
+            const dob = document.getElementById('reg-dob').value;
+            const photoSrc = document.getElementById('reg-preview').src;
+
+            if(!photoSrc || photoSrc === window.location.href) {
+                showAlert("Passport photo required", "error");
+                btn.innerHTML = originalHTML; btn.disabled = false; return;
+            }
+
+            try {
+                const confSnap = await getDoc(doc(db, "settings", "config"));
+                if(confSnap.exists() && confSnap.data().regOpen === false) throw new Error("Registration is currently closed.");
+
+                const cred = await createUserWithEmailAndPassword(auth, email, pass);
+                const uid = cred.user.uid;
+                const appNo = 'ALI-' + Math.floor(10000 + Math.random() * 90000);
+
+                await setDoc(doc(db, "users", uid), {
+                    name, dob, email, photo: photoSrc,
+                    appNo, role: 'student',
+                    createdAt: new Date().toISOString(),
+                    certApproved: false,
+                    examHistory: [] 
+                });
+
+                showAlert("Registration Successful!");
+                router('login');
+            } catch (err) { showAlert(err.message, "error"); }
+            finally { btn.innerHTML = originalHTML; btn.disabled = false; }
+        };
+
+        window.handleLogin = async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value;
+            const pass = document.getElementById('login-pass').value;
+            const btn = document.getElementById('login-btn');
+            const originalHTML = btn.innerHTML;
+            btn.innerHTML = '<div class="loader border-white w-5 h-5"></div>'; btn.disabled = true;
+
+            if(email === 'dambazaualiyu@gmail.com' && pass === 'Habeeb@1') {
+                setTimeout(() => {
+                    isAdmin = true;
+                    currentUser = { name: 'Engr. Aliyu Bashir', email, role: 'admin' };
+                    initAdmin();
+                    router('admin');
+                    btn.innerHTML = originalHTML; btn.disabled = false;
+                }, 1000);
+                return;
+            }
+
+            try {
+                await signInWithEmailAndPassword(auth, email, pass);
+            } catch (err) { showAlert("Invalid email or password", "error"); btn.innerHTML = originalHTML; btn.disabled = false; }
+        };
+
+        window.logout = () => {
+            signOut(auth);
+            window.location.reload();
+        };
+
+        onAuthStateChanged(auth, async (user) => {
+            const loader = document.getElementById('global-loader');
+            if(user) {
+                const snap = await getDoc(doc(db, "users", user.uid));
+                if(snap.exists()) {
+                    currentUser = { uid: user.uid, ...snap.data() };
+                    if(!isAdmin) initStudent();
+                }
+            }
+            if(loader) loader.classList.add('opacity-0', 'pointer-events-none');
+        });
+
+        // --- STUDENT LOGIC ---
+        const initStudent = () => {
+            document.getElementById('dash-name').innerText = currentUser.name;
+            document.getElementById('dash-id').innerText = currentUser.appNo;
+            document.getElementById('dash-photo').src = currentUser.photo;
+            
+            const certEl = document.getElementById('dash-cert-status');
+            if(currentUser.certApproved) {
+                certEl.innerText = "Available"; certEl.className = "font-bold text-green-600";
+                document.getElementById('cert-lock').classList.add('hidden');
+            } else {
+                certEl.innerText = "Pending"; certEl.className = "font-bold text-yellow-600";
+                document.getElementById('cert-lock').classList.remove('hidden');
+            }
+
+            onSnapshot(collection(db, "subjects"), (snap) => {
+                const container = document.getElementById('exam-subs-badges');
+                if(!container) return;
+                container.innerHTML = '';
+                snap.forEach(d => {
+                    const s = d.data();
+                    if(s.active) {
+                        container.innerHTML += `<span class="bg-blue-100 text-brand-blue px-3 py-1 rounded text-xs font-bold border border-blue-200 shadow-sm">${s.name} (${s.duration}m)</span>`;
+                    }
+                });
+            });
+            
+            const qMsg = query(collection(db, "messages"), orderBy("date", "desc"));
+            onSnapshot(qMsg, (snap) => {
+                const inbox = document.getElementById('inbox-container');
+                inbox.innerHTML = '';
+                let newCount = 0;
+                snap.forEach(d => {
+                    const m = d.data();
+                    const isNew = (new Date() - new Date(m.date)) < (86400000 * 2); 
+                    if(isNew) newCount++;
+                    inbox.innerHTML += `
+                        <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition">
+                            <div class="flex items-start gap-3">
+                                <div class="w-10 h-10 rounded-full bg-brand-blue text-white flex items-center justify-center flex-shrink-0 font-bold border-2 border-brand-gold">A</div>
+                                <div class="flex-1">
+                                    <div class="flex justify-between items-start">
+                                        <h4 class="font-bold text-brand-blue text-sm">${m.subject}</h4>
+                                        <span class="text-[10px] text-gray-400">${new Date(m.date).toLocaleDateString()}</span>
+                                    </div>
+                                    <p class="text-xs text-gray-600 mt-1 leading-relaxed">${m.body}</p>
+                                    <div class="mt-2 pt-2 border-t border-gray-100 flex items-center gap-2">
+                                        <span class="font-signature text-brand-red text-lg">Engr. Aliyu Bashir</span>
+                                        <span class="text-[9px] bg-gray-100 px-1 rounded text-gray-500 uppercase">CEO Signed</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+                if(newCount > 0) document.getElementById('nav-badge-msg').classList.remove('hidden');
+            });
+            
+            renderHistory();
+            router('student-dash');
+        };
+        
+        const renderHistory = () => {
+            const list = document.getElementById('exam-history-list');
+            list.innerHTML = '';
+            const hist = (currentUser.examHistory || []).sort((a,b) => new Date(b.date) - new Date(a.date));
+            if(hist.length === 0) {
+                 list.innerHTML = '<tr><td colspan="3" class="p-4 text-center text-gray-500 italic">No exams taken.</td></tr>';
+                 document.getElementById('dash-score').innerText = "0%";
+                 return;
+            }
+            document.getElementById('dash-score').innerText = `${hist[0].score}%`;
+            hist.forEach(h => {
+                let gradeColor = h.score >= 50 ? 'text-green-600' : 'text-red-600';
+                list.innerHTML += `
+                    <tr class="hover:bg-gray-50 border-b border-gray-50 last:border-0">
+                        <td class="p-4 text-gray-600">${new Date(h.date).toLocaleDateString()}</td>
+                        <td class="p-4 font-bold ${gradeColor}">${h.score}%</td>
+                        <td class="p-4"><span class="text-xs px-2 py-1 rounded ${h.score >= 50 ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}">${h.score >= 50 ? 'Passed' : 'Failed'}</span></td>
+                    </tr>
+                `;
+            });
+        };
+
+        window.studentNav = (panel) => {
+            document.querySelectorAll('.dash-panel').forEach(p => p.classList.add('hidden'));
+            document.getElementById(`panel-${panel}`).classList.remove('hidden');
+            document.getElementById('mobile-menu').classList.add('hidden');
+        };
+
+        // --- EXAM LOGIC ---
+        window.startExam = async () => {
+            const btn = document.getElementById('btn-start-exam');
+            const original = btn.innerHTML;
+            btn.innerHTML = 'Loading...'; btn.disabled = true;
+
+            const subSnap = await getDocs(query(collection(db, "subjects"), where("active", "==", true)));
+            if(subSnap.empty) { showAlert("No exams active.", "error"); btn.innerHTML = original; btn.disabled = false; return; }
+            
+            let totalMins = 0;
+            questionsBySubject = {};
+            subjectList = [];
+            currentQuestionIndices = {}; 
+            
+            const qSnap = await getDocs(collection(db, "questions"));
+            const allQ = [];
+            qSnap.forEach(d => allQ.push({id: d.id, ...d.data()}));
+
+            subSnap.forEach(s => {
+                const sub = s.data();
+                subjectList.push(sub.name);
+                totalMins += parseInt(sub.duration);
+                currentQuestionIndices[sub.name] = 0;
+                
+                const subQs = allQ.filter(q => q.subject === sub.name).sort(() => 0.5 - Math.random()).slice(0, 40);
+                questionsBySubject[sub.name] = subQs;
+            });
+            
+            const validSubjects = subjectList.filter(s => questionsBySubject[s].length > 0);
+            if(validSubjects.length === 0) { showAlert("No questions found for active subjects.", "error"); btn.innerHTML = original; btn.disabled = false; return; }
+            subjectList = validSubjects; 
+
+            document.getElementById('screen-exam-active').classList.remove('hidden');
+            document.getElementById('exam-candidate-name').innerText = currentUser.name;
+            document.getElementById('exam-photo-sm').src = currentUser.photo;
+            userAnswers = {};
+            
+            renderSubjectTabs();
+            switchSubject(0);
+            
+            let timeRemaining = totalMins * 60;
+            if(examTimer) clearInterval(examTimer);
+            examTimer = setInterval(() => {
+                timeRemaining--;
+                const m = Math.floor(timeRemaining / 60);
+                const s = timeRemaining % 60;
+                document.getElementById('exam-timer').innerText = `${m}:${s < 10 ? '0'+s : s}`;
+                if(timeRemaining <= 0) { submitExam(); }
+            }, 1000);
+            
+            btn.innerHTML = original; btn.disabled = false;
+        };
+
+        const renderSubjectTabs = () => {
+            const container = document.getElementById('exam-subject-tabs');
+            container.innerHTML = '';
+            subjectList.forEach((sub, idx) => {
+                container.innerHTML += `<button onclick="switchSubject(${idx})" class="subject-tab px-4 py-3 text-sm text-white border-b-4 border-transparent hover:text-gray-200 transition whitespace-nowrap ${idx === currentSubjectIndex ? 'border-brand-red font-bold opacity-100' : 'opacity-60'}">${sub}</button>`;
+            });
+        };
+
+        window.switchSubject = (idx) => {
+            currentSubjectIndex = idx;
+            const tabs = document.querySelectorAll('.subject-tab');
+            tabs.forEach((t, i) => {
+                t.className = `subject-tab px-4 py-3 text-sm text-white border-b-4 transition whitespace-nowrap ${i === idx ? 'border-brand-red font-bold opacity-100' : 'border-transparent opacity-60'}`;
+            });
+            const subName = subjectList[idx];
+            loadQuestion(currentQuestionIndices[subName]);
+        };
+
+        window.loadQuestion = (qIdx) => {
+            const subName = subjectList[currentSubjectIndex];
+            const questions = questionsBySubject[subName];
+            
+            if(!questions || questions.length === 0) {
+                document.getElementById('question-text').innerText = "No questions in this subject.";
+                return;
+            }
+            
+            currentQuestionIndices[subName] = qIdx; 
+            const q = questions[qIdx];
+            
+            document.getElementById('q-number').innerText = qIdx + 1;
+            document.getElementById('question-text').innerText = q.text;
+            
+            const cont = document.getElementById('options-container');
+            cont.innerHTML = '';
+            
+            ['A','B','C','D'].forEach(opt => {
+                const isSel = userAnswers[q.id] === opt;
+                cont.innerHTML += `
+                    <div onclick="selectAnswer('${q.id}', '${opt}')" class="p-4 rounded-lg border cursor-pointer flex items-center gap-3 transition ${isSel ? 'bg-blue-50 border-brand-blue ring-1 ring-brand-blue' : 'bg-white border-gray-200 hover:bg-gray-50'}">
+                        <div class="w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold border ${isSel ? 'bg-brand-blue text-white border-brand-blue' : 'bg-gray-100 text-gray-500'}">${opt}</div>
+                        <div class="text-gray-700 text-sm md:text-base">${q['opt'+opt.toLowerCase()]}</div>
+                    </div>
+                `;
+            });
+            
+            const pag = document.getElementById('pagination-container');
+            pag.innerHTML = '';
+            questions.forEach((_q, i) => {
+                const answered = userAnswers[_q.id] !== undefined;
+                pag.innerHTML += `<button onclick="loadQuestion(${i})" class="w-8 h-8 rounded flex-shrink-0 text-xs font-bold border ${i === qIdx ? 'bg-brand-blue text-white' : (answered ? 'bg-green-100 text-green-700 border-green-200' : 'bg-white text-gray-500 border-gray-200')}">${i+1}</button>`;
+            });
+        };
+
+        window.selectAnswer = (qId, opt) => {
+            userAnswers[qId] = opt;
+            loadQuestion(currentQuestionIndices[subjectList[currentSubjectIndex]]); 
+        };
+        
+        window.nextQuestion = () => {
+            const subName = subjectList[currentSubjectIndex];
+            const max = questionsBySubject[subName].length - 1;
+            let current = currentQuestionIndices[subName];
+            if(current < max) {
+                loadQuestion(current + 1);
+            } else {
+                if(currentSubjectIndex < subjectList.length - 1) {
+                    if(confirm(`Finished ${subName}. Move to ${subjectList[currentSubjectIndex+1]}?`)) {
+                        switchSubject(currentSubjectIndex + 1);
+                    }
+                } else {
+                    showAlert("You are on the last question.", "info");
+                }
+            }
+        };
+
+        window.submitExam = async () => {
+            clearInterval(examTimer);
+            let correctCount = 0;
+            let totalQ = 0;
+            let details = [];
+
+            subjectList.forEach(sub => {
+                questionsBySubject[sub].forEach(q => {
+                    totalQ++;
+                    const myAns = userAnswers[q.id];
+                    const isCorr = myAns === q.correct;
+                    if(isCorr) correctCount++;
+                    details.push({ question: q.text, subject: sub, selected: myAns || 'None', correct: q.correct, isCorrect: isCorr });
+                });
+            });
+
+            const percent = Math.round((correctCount / totalQ) * 100);
+            
+            const userRef = doc(db, "users", currentUser.uid);
+            const historyObj = { date: new Date().toISOString(), score: percent, details: details };
+            
+            try {
+                await updateDoc(userRef, { lastScore: percent, examHistory: arrayUnion(historyObj) });
+                if(!currentUser.examHistory) currentUser.examHistory = [];
+                currentUser.examHistory.push(historyObj);
+                currentUser.lastScore = percent;
+                document.getElementById('screen-exam-active').classList.add('hidden');
+                studentNav('overview');
+                renderHistory();
+                showAlert(`Exam Submitted! You scored ${percent}%`);
+            } catch(e) { console.error(e); showAlert("Error saving result, please contact admin.", "error"); }
+        };
+
+        // --- ADMIN ---
+        const initAdmin = () => {
+            onSnapshot(collection(db, "users"), snap => document.getElementById('admin-total-students').innerText = snap.size - 1);
+            onSnapshot(collection(db, "questions"), snap => document.getElementById('admin-exams-count').innerText = snap.size);
+            onSnapshot(collection(db, "subjects"), snap => {
+                document.getElementById('admin-active-subs').innerText = snap.docs.filter(d=>d.data().active).length;
+                const list = document.getElementById('subject-list');
+                const sel = document.getElementById('q-subject-select');
+                list.innerHTML = '';
+                sel.innerHTML = '<option value="">Subject</option>';
+                snap.forEach(d => {
+                    const s = d.data();
+                    sel.innerHTML += `<option value="${s.name}">${s.name}</option>`;
+                    list.innerHTML += `
+                        <div class="flex justify-between items-center bg-gray-800 p-2 rounded mb-1 border-l-4 ${s.active ? 'border-green-500' : 'border-red-500'}">
+                            <span class="text-sm text-gray-300">${s.name} (${s.duration}m)</span>
+                            <div class="flex gap-2">
+                                <button onclick="toggleSub('${d.id}', ${!s.active})" class="text-xs px-2 py-1 rounded ${s.active ? 'bg-green-700' : 'bg-red-700'}">${s.active ? 'Active' : 'Closed'}</button>
+                                <button onclick="deleteSub('${d.id}')" class="text-red-400"><i class="fas fa-trash"></i></button>
+                            </div>
+                        </div>
+                    `;
+                });
+            });
+
+            onSnapshot(collection(db, "users"), snap => {
+                const list = document.getElementById('admin-student-list');
+                list.innerHTML = '';
+                snap.forEach(d => {
+                    const u = d.data();
+                    if(u.role === 'admin') return;
+                    list.innerHTML += `
+                        <div class="flex items-center justify-between p-3 bg-gray-700 rounded mb-2 hover:bg-gray-600 cursor-pointer transition group" onclick="viewStudent('${d.id}')">
+                            <div class="flex items-center gap-3">
+                                <img src="${u.photo}" class="w-8 h-8 rounded-full bg-white object-cover">
+                                <div>
+                                    <div class="font-bold text-gray-200 text-sm">${u.name}</div>
+                                    <div class="text-[10px] text-gray-400">${u.email}</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs bg-blue-900 text-blue-200 px-2 py-1 rounded">${u.lastScore || 0}%</span>
+                                <button onclick="event.stopPropagation(); toggleCert('${d.id}', ${!u.certApproved})" class="text-xs px-2 py-1 rounded ${u.certApproved ? 'bg-green-600 text-white' : 'bg-gray-500 text-gray-300'}">Cert</button>
+                            </div>
+                        </div>
+                    `;
+                });
+            });
+            
+            onSnapshot(query(collection(db, "questions")), snap => {
+                 const h = document.getElementById('questions-history');
+                 h.innerHTML = '';
+                 snap.forEach(d => {
+                     const q = d.data();
+                     h.innerHTML += `<div class="p-2 bg-gray-700 rounded mb-1 text-xs text-gray-300 truncate border-l-2 border-brand-gold">${q.text}</div>`;
+                 });
+            });
+
+            const mailBtn = document.getElementById('mailto-btn');
+            document.getElementById('msg-subject').addEventListener('input', updateMailto);
+            document.getElementById('msg-body').addEventListener('input', updateMailto);
+            function updateMailto() {
+                const sub = document.getElementById('msg-subject').value;
+                const body = document.getElementById('msg-body').value;
+                mailBtn.href = `mailto:?subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(body)}`;
+            }
+        };
+
+        window.adminCreateSubject = async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('sub-name').value;
+            const duration = document.getElementById('sub-time').value;
+            await addDoc(collection(db, "subjects"), { name, duration, active: true });
+            e.target.reset(); showAlert("Subject added.");
+        };
+        window.toggleSub = async (id, val) => await updateDoc(doc(db, "subjects", id), { active: val });
+        window.deleteSub = async (id) => { if(confirm("Delete subject?")) await deleteDoc(doc(db, "subjects", id)); };
+
+        window.adminAddQuestion = async (e) => {
+            e.preventDefault();
+            const subject = document.getElementById('q-subject-select').value;
+            const text = document.getElementById('q-text').value;
+            const opta = document.getElementById('q-opt-a').value;
+            const optb = document.getElementById('q-opt-b').value;
+            const optc = document.getElementById('q-opt-c').value;
+            const optd = document.getElementById('q-opt-d').value;
+            const correct = document.getElementById('q-correct').value;
+
+            await addDoc(collection(db, "questions"), { subject, text, opta, optb, optc, optd, correct });
+            
+            await addDoc(collection(db, "messages"), { subject: "Question Bank Update", body: `New practice questions have been added to ${subject}. Login to practice now.`, date: new Date().toISOString(), target: "all" });
+            
+            e.target.reset(); showAlert("Question added & Students Notified.");
+        };
+
+        window.adminSendBroadcast = async (e) => {
+            e.preventDefault();
+            const subject = document.getElementById('msg-subject').value;
+            const body = document.getElementById('msg-body').value;
+            await addDoc(collection(db, "messages"), { subject, body, date: new Date().toISOString(), target: "all" });
+            document.getElementById('msg-subject').value = '';
+            document.getElementById('msg-body').value = '';
+            showAlert("Broadcast Sent to Student Dashboards");
+        };
+
+        window.viewStudent = async (uid) => {
+            selectedStudentId = uid;
+            const snap = await getDoc(doc(db, "users", uid));
+            if(!snap.exists()) return;
+            const u = snap.data();
+            
+            document.getElementById('modal-name').innerText = u.name;
+            document.getElementById('modal-email').querySelector('span').innerText = u.email;
+            document.getElementById('modal-id').innerText = u.appNo;
+            document.getElementById('modal-photo').src = u.photo;
+            
+            document.getElementById('edit-name').value = u.name;
+            document.getElementById('edit-dob').value = u.dob;
+            document.getElementById('edit-student-form').classList.add('hidden');
+
+            const pCont = document.getElementById('modal-performance-content');
+            pCont.innerHTML = '';
+            if(u.examHistory && u.examHistory.length > 0) {
+                u.examHistory.reverse().forEach((h, i) => {
+                   pCont.innerHTML += `
+                    <div class="bg-gray-50 p-3 rounded border border-gray-200 text-sm">
+                        <div class="flex justify-between font-bold text-gray-700 mb-2">
+                            <span>Attempt ${u.examHistory.length - i}</span>
+                            <span>${h.score}% (${new Date(h.date).toLocaleDateString()})</span>
+                        </div>
+                        <div class="h-24 overflow-y-auto text-xs space-y-1 bg-white p-2 border">
+                            ${h.details.map(q => `<div class="${q.isCorrect ? 'text-green-600' : 'text-red-600'}">${q.question.substring(0,40)}... [Selected: ${q.selected}]</div>`).join('')}
+                        </div>
+                    </div>
+                   `; 
+                });
+            } else {
+                pCont.innerHTML = "<p class='text-gray-400 italic'>No exams taken.</p>";
+            }
+            document.getElementById('modal-student').classList.remove('hidden');
+        };
+
+        window.enableEditStudent = () => document.getElementById('edit-student-form').classList.remove('hidden');
+        window.saveStudentEdit = async () => {
+            const name = document.getElementById('edit-name').value;
+            const dob = document.getElementById('edit-dob').value;
+            await updateDoc(doc(db, "users", selectedStudentId), { name, dob });
+            showAlert("Student updated");
+            viewStudent(selectedStudentId);
+        };
+        window.toggleCert = async (uid, val) => await updateDoc(doc(db, "users", uid), { certApproved: val });
+
+        // --- PRINTING ---
+        window.printDoc = (type) => {
+            if(type === 'certificate' && !currentUser.certApproved) return showAlert("Certificate not yet approved.", "error");
+            preparePrint(currentUser, type);
+        };
+
+        window.adminPrintDoc = async (type) => {
+            if(!selectedStudentId) return;
+            const snap = await getDoc(doc(db, "users", selectedStudentId));
+            preparePrint({uid: selectedStudentId, ...snap.data()}, type);
+        };
+
+        const preparePrint = (user, type) => {
+            const dateStr = new Date().toLocaleDateString();
+
+            if(type === 'appform') {
+                document.getElementById('print-app-name').innerText = user.name;
+                document.getElementById('print-app-id').innerText = user.appNo;
+                document.getElementById('print-app-email').innerText = user.email;
+                document.getElementById('print-app-dob').innerText = user.dob;
+                document.getElementById('print-app-photo').src = user.photo;
+                document.getElementById('print-app-date').innerText = dateStr;
+                document.getElementById('qrcode-appform').innerHTML = '';
+                new QRCode(document.getElementById("qrcode-appform"), { text: `APP-${user.appNo}`, width: 64, height: 64 });
+                
+                // Get active subjects
+                const subContainer = document.getElementById('print-app-subjects');
+                subContainer.innerHTML = '';
+                // Since this is a simple app, we can just show active subjects from DB or static for now since user registration implies all active subjects
+                // For a more complex app, we'd pull "registered subjects" from user profile.
+                // Here we will just list "Use of English" and a placeholder
+                subContainer.innerHTML = `<li>Use of English</li><li>Mathematics</li><li>General Paper</li><li>Current Affairs</li>`;
+            }
+            else if(type === 'admission') {
+                document.getElementById('print-adm-name').innerText = user.name;
+                document.getElementById('print-adm-id').innerText = user.appNo;
+                document.getElementById('print-adm-photo').src = user.photo;
+                document.getElementById('print-adm-date').innerText = dateStr;
+            } 
+            else if(type === 'transcript') {
+                 document.getElementById('print-trans-name').innerText = user.name;
+                 document.getElementById('print-trans-id').innerText = user.appNo;
+                 document.getElementById('print-trans-email').innerText = user.email;
+                 document.getElementById('print-trans-date').innerText = dateStr;
+                 document.getElementById('qrcode-transcript').innerHTML = '';
+                 new QRCode(document.getElementById("qrcode-transcript"), { text: `TRANS-${user.appNo}`, width: 50, height: 50 });
+                 
+                 const tbody = document.getElementById('print-trans-body');
+                 tbody.innerHTML = '';
+                 let totalScore = 0; let count = 0;
+                 if(user.examHistory) {
+                     user.examHistory.forEach((h, index) => {
+                         const score = h.score;
+                         const grade = score >= 70 ? 'A' : (score >= 60 ? 'B' : (score >= 50 ? 'C' : (score >= 40 ? 'D' : 'F')));
+                         const points = score >= 70 ? 5 : (score >= 60 ? 4 : (score >= 50 ? 3 : (score >= 40 ? 2 : 0)));
+                         
+                         totalScore += points; count++;
+                         
+                         tbody.innerHTML += `
+                            <tr>
+                                <td class="border border-gray-800 p-2">CBT-${100+index}</td>
+                                <td class="border border-gray-800 p-2">General CBT Exam Batch ${index+1}</td>
+                                <td class="border border-gray-800 p-2 text-center font-bold">${score}</td>
+                                <td class="border border-gray-800 p-2 text-center">${grade}</td>
+                                <td class="border border-gray-800 p-2 text-center">${points}</td>
+                            </tr>
+                         `;
+                     });
+                     // Calculate mock GPA
+                     const gpa = count > 0 ? (totalScore / count).toFixed(2) : '0.00';
+                     document.getElementById('print-trans-gpa').innerText = gpa;
+                 }
+            }
+            else if(type === 'certificate') {
+                document.getElementById('cert-name').innerText = user.name;
+                const score = user.lastScore || 0;
+                document.getElementById('cert-score').innerText = `${score}%`;
+                document.getElementById('cert-date').innerText = dateStr;
+                
+                // GPA calc
+                const points = score >= 70 ? 5 : (score >= 60 ? 4 : (score >= 50 ? 3 : (score >= 40 ? 2 : 0)));
+                document.getElementById('cert-gpa').innerText = points.toFixed(1);
+
+                document.getElementById('qrcode-certificate').innerHTML = '';
+                new QRCode(document.getElementById("qrcode-certificate"), { text: `CERT-${user.appNo}-${user.uid}`, width: 60, height: 60 });
+
+                const style = document.createElement('style');
+                style.innerHTML = `@page { size: landscape; }`;
+                style.id = 'print-style';
+                document.head.appendChild(style);
+            }
+
+            const container = document.getElementById(`print-${type}`);
+            container.classList.add('active-print');
+            window.print();
+            
+            container.classList.remove('active-print');
+            const pStyle = document.getElementById('print-style');
+            if(pStyle) pStyle.remove();
+        };
+
+    </script>
+</body>
+</html>
